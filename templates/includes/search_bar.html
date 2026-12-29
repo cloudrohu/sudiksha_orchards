@@ -1,32 +1,82 @@
 {% load static %}
-<section class="px-4 pb-4">
-  <div class="relative isolate flex min-h-[82vh] flex-col items-center justify-end overflow-hidden rounded-[32px] bg-[#14600f] px-4 py-10 text-center">
-    <div class="hero-bg absolute inset-0 -z-10 bg-cover bg-center"
-         style="background-image: linear-gradient(to top, rgba(13,33,64,.8), rgba(13,33,64,.2)), url('https://kokanvastu.com/wp-content/uploads/2020/06/photo_2022-09-02_11-56-23-488x326.jpg');"></div>
-    <h1 class="m-0 text-4xl font-bold text-white sm:text-6xl">Apni zameen, hariyali ke beech</h1>
-    <p class="mb-0 mt-4 text-lg text-white/90">Sudiksha Orchards mein apna plot chuniye aur site visit book kijiye.</p>
 
-    <form action="#plots" method="get" class="hero-search mt-8 grid w-full max-w-5xl items-end gap-3 rounded-2xl border border-solid border-white/30 bg-white/15 p-4 text-left text-white shadow-2xl backdrop-blur-xl sm:grid-cols-[1fr_1fr_1fr_auto]">
-      <label class="text-sm font-semibold">Fruit
-        <select name="fruit">
-          <option value="">Any fruit</option><option>Mango</option><option>Guava</option><option>Apple</option><option>Litchi</option>
-        </select>
-      </label>
-      <label class="text-sm font-semibold">Location
-        <input name="location" placeholder="City or district">
-      </label>
-      <label class="text-sm font-semibold">Visit date
-        <input type="date" name="date">
-      </label>
-      <button class="h-12 cursor-pointer rounded-xl border-0 bg-[#c99a2e] px-7 font-semibold text-[#0d2140] transition hover:-translate-y-0.5 hover:bg-[#e0b447]">Search orchards</button>
-    </form>
+<section class="px-4 pb-4">
+  <div class="grid min-h-[82vh] overflow-hidden rounded-[32px] bg-[#14600f]">
+
+    {% for slide in slider %}
+    <div class="hero-slide {% if forloop.first %}is-active{% endif %}">
+      {% if forloop.first %}
+        <img class="hero-img" alt="" fetchpriority="high" src="{{ slide.image.url }}">
+      {% else %}
+        <img class="hero-img" alt="" data-src="{{ slide.image.url }}">
+      {% endif %}
+      <div class="hero-shade"></div>
+
+      <div class="relative flex flex-col items-center px-4 py-14 text-center sm:py-20">
+        <p class="m-0 rounded-full border border-solid border-white/30 bg-white/10 px-5 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#f0c862] backdrop-blur-md">Sudiksha Orchards</p>
+
+        <h2 class="m-0 mt-5 max-w-4xl font-serif text-4xl font-bold leading-tight text-white sm:text-7xl">
+          {{ slide.title1 }}
+          <span class="block italic text-[#f0c862]">{{ slide.badge_title }}</span>
+        </h2>
+
+        <div class="mt-6 h-1 w-20 rounded-full bg-[#c99a2e]"></div>
+
+        <p class="mb-0 mt-6 max-w-xl text-base leading-relaxed text-white/90 sm:text-xl">{{ slide.subtitle }}</p>
+      </div>
+    </div>
+
+    {% empty %}
+    <!-- Agar admin mein koi slide nahi hai -->
+    <div class="hero-slide is-active">
+      <img class="hero-img" alt="" fetchpriority="high"
+           src="https://kokanvastu.com/wp-content/uploads/2020/06/photo_2022-09-02_11-56-23-488x326.jpg">
+      <div class="hero-shade"></div>
+
+      <div class="relative flex flex-col items-center px-4 py-14 text-center sm:py-20">
+        <h2 class="m-0 max-w-4xl font-serif text-4xl font-bold leading-tight text-white sm:text-7xl">
+          Apni zameen,
+          <span class="block italic text-[#f0c862]">hariyali ke beech</span>
+        </h2>
+      </div>
+    </div>
+    {% endfor %}
+
   </div>
 </section>
 
 <style>
-  .hero-search :is(input, select) { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 12px; border: 1px solid #d6d3d1; border-radius: 12px; background: #fff; color: #0d2140; font: inherit; }
-  .hero-search :is(input, select, button):focus-visible { outline: 3px solid #c99a2e; }
-  .hero-bg { animation: zoom 14s ease-out both; }
-  @keyframes zoom { from { transform: scale(1.12); } }
-  @media (prefers-reduced-motion: reduce) { .hero-bg { animation: none; } }
+  .hero-slide { grid-area: 1 / 1; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s; }
+  .hero-slide.is-active { opacity: 1; visibility: visible; }
+  .hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 4s ease-out; }
+  .hero-slide.is-active .hero-img { transform: scale(1); }
+  .hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(13,33,64,.92) 0%, rgba(13,33,64,.55) 45%, rgba(13,33,64,.15) 100%); }
+  @media (prefers-reduced-motion: reduce) { .hero-slide, .hero-img { transition: none; } .hero-img { transform: none; } }
 </style>
+
+<script>
+  window.addEventListener('load', () => {
+    const slides = [...document.querySelectorAll('.hero-slide')];
+    slides.forEach(slide => {
+      const img = slide.querySelector('img');
+      if (img.dataset.src) img.src = img.dataset.src;
+    });
+
+    if (slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let current = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      for (let step = 1; step < slides.length; step++) {
+        const next = (current + step) % slides.length;
+        const img = slides[next].querySelector('img');
+        if (img.complete && img.naturalWidth) {
+          slides[current].classList.remove('is-active');
+          slides[next].classList.add('is-active');
+          current = next;
+          break;
+        }
+      }
+    }, 3000);
+  });
+</script>
